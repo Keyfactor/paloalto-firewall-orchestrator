@@ -223,6 +223,26 @@ public class ValidatorsTests
         var result = Validators.IsValidPanoramaVsysFormat(input);
         Assert.True(result);
     }
+
+    // PAN-OS accepts the device entry with or without its name, so both spellings of the template vsys path are valid.
+    [Theory]
+    [InlineData("/config/devices/entry[@name='localhost.localdomain']/template/entry[@name='CertificatesTemplate']/config/devices/entry[@name='localhost.localdomain']/vsys/entry[@name='vsys1']")]
+    [InlineData("/config/devices/entry/template/entry[@name='CertificatesTemplate']/config/devices/entry[@name='localhost.localdomain']/vsys/entry[@name='vsys1']")]
+    [InlineData("/config/devices/entry[@name='localhost.localdomain']/template/entry[@name='CertificatesTemplate']/config/devices/entry/vsys/entry[@name='vsys1']")]
+    public async Task IsValidPanoramaVsysFormat_WithNamedDeviceEntries_ReturnsTrue(string input)
+    {
+        Assert.True(Validators.IsValidPanoramaVsysFormat(input));
+    }
+
+    [Theory]
+    [InlineData("/config/devices/entry[@name='localhost.localdomain']/template/entry[@name='']/config/devices/entry[@name='localhost.localdomain']/vsys/entry[@name='vsys1']")]
+    [InlineData("/config/devices/entry[@name='localhost.localdomain']/template/entry[@name='T']/config/devices/entry[@name='localhost.localdomain']/vsys/entry[@name='']")]
+    [InlineData("/config/devices/entry[@name='localhost.localdomain']/template/entry[@name='T']/config/devices/entry[@name='localhost.localdomain']/vsys/entry[@name='vsys1']/extra")]
+    [InlineData("/config/devices/entry[@name='localhost.localdomain']/template-stack/entry[@name='T']/config/devices/entry[@name='localhost.localdomain']/vsys/entry[@name='vsys1']")]
+    public async Task IsValidPanoramaVsysFormat_WithNamedDeviceEntriesButAnotherDefect_ReturnsFalse(string input)
+    {
+        Assert.False(Validators.IsValidPanoramaVsysFormat(input));
+    }
     
     #endregion
 
@@ -241,10 +261,10 @@ public class ValidatorsTests
         Assert.False(valid);
         Assert.Equal(OrchestratorJobStatusJobResult.Failure, result.Result);
         Assert.Equal(1234, result.JobHistoryId);
-        Assert.Equal("The store setup is not valid. Path is invalid " +
+        Assert.Equal("The store setup is not valid. Path '/home/etc' is invalid " +
                      "needs to be /config/panorama, /config/shared or in format of " +
                      "/config/devices/entry[@name='localhost.localdomain']/template/entry[@name='TemplateName']/config/shared " +
-                     "or /config/devices/entry/template/entry[@name='TemplateName']/config/devices/entry/vsys/entry[@name='VsysName']", result.FailureMessage);
+                     "or /config/devices/entry[@name='localhost.localdomain']/template/entry[@name='TemplateName']/config/devices/entry[@name='localhost.localdomain']/vsys/entry[@name='VsysName'] (the device entry names are optional)", result.FailureMessage);
     }
     
     [Theory]
@@ -638,6 +658,7 @@ public class ValidatorsTests
     [Theory]
     [InlineData("/config/devices/entry[@name='localhost.localdomain']/template/entry[@name='CertificateStack']/config/shared")]
     [InlineData("/config/devices/entry/template/entry[@name='CertificateStack']/config/devices/entry/vsys/entry[@name='System']")]
+    [InlineData("/config/devices/entry[@name='localhost.localdomain']/template/entry[@name='CertificateStack']/config/devices/entry[@name='localhost.localdomain']/vsys/entry[@name='System']")]
     public async Task
         ValidateStoreProperties_WhenStorePathContainsTemplate_TemplateListIsFound_ReturnsValid(string storePath)
     {
