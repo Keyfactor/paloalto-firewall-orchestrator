@@ -26,10 +26,11 @@ using Org.BouncyCastle.Pkcs;
 using Org.BouncyCastle.Security;
 using Org.BouncyCastle.X509;
 using PaloAlto.UnitTests.Builders;
+using PaloAlto.UnitTests.Builders.Jobs.PaloAlto;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace PaloAlto.UnitTests.Jobs;
+namespace PaloAlto.UnitTests.Jobs.PaloAlto;
 
 public class ManagementTests : BaseUnitTest
 {
@@ -63,7 +64,7 @@ public class ManagementTests : BaseUnitTest
         var result = _sut.ProcessJob(job);
 
         AssertFailure(result);
-        Assert.Contains("Path is invalid", result.FailureMessage);
+        Assert.Contains("Path '/invalid/path' is invalid", result.FailureMessage);
         FakeClient.ClientMock.Verify(c => c.ImportCertificate(
             It.IsAny<string>(), It.IsAny<string>(), It.IsAny<byte[]>(),
             It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>()), Times.Never);
