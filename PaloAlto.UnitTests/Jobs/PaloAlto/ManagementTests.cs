@@ -64,7 +64,7 @@ public class ManagementTests : BaseUnitTest
         var result = _sut.ProcessJob(job);
 
         AssertFailure(result);
-        Assert.Contains("Path is invalid", result.FailureMessage);
+        Assert.Contains("Path '/invalid/path' is invalid", result.FailureMessage);
         FakeClient.ClientMock.Verify(c => c.ImportCertificate(
             It.IsAny<string>(), It.IsAny<string>(), It.IsAny<byte[]>(),
             It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>()), Times.Never);

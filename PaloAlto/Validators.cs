@@ -74,7 +74,7 @@ namespace Keyfactor.Extensions.Orchestrator.PaloAlto
             if (storePath != "/config/panorama" && storePath != "/config/shared" && !IsValidPanoramaFormat(storePath) && !IsValidFirewallVsysFormat(storePath) && !(IsValidPanoramaVsysFormat(storePath)))
             {
                 errors +=
-                    "Path is invalid needs to be /config/panorama, /config/shared or in format of /config/devices/entry[@name='localhost.localdomain']/template/entry[@name='TemplateName']/config/shared or /config/devices/entry/template/entry[@name='TemplateName']/config/devices/entry/vsys/entry[@name='VsysName']";
+                    $"Path '{storePath}' is invalid needs to be /config/panorama, /config/shared or in format of /config/devices/entry[@name='localhost.localdomain']/template/entry[@name='TemplateName']/config/shared or /config/devices/entry[@name='localhost.localdomain']/template/entry[@name='TemplateName']/config/devices/entry[@name='localhost.localdomain']/vsys/entry[@name='VsysName'] (the device entry names are optional)";
             }
 
             // If it is a firewall (store path of /) then you don't need the Group Name
@@ -201,7 +201,8 @@ namespace Keyfactor.Extensions.Orchestrator.PaloAlto
 
         public static bool IsValidPanoramaVsysFormat(string storePath)
         {
-            string pattern = @"^/config/devices/entry/template/entry\[@name='[^']+'\]/config/devices/entry/vsys/entry\[@name='[^']+'\]$";
+            // The device entry may be written with or without its name (entry or entry[@name='localhost.localdomain']).
+            string pattern = @"^/config/devices/entry(\[@name='[^']+'\])?/template/entry\[@name='[^']+'\]/config/devices/entry(\[@name='[^']+'\])?/vsys/entry\[@name='[^']+'\]$";
             return Regex.IsMatch(storePath, pattern);
         }
 

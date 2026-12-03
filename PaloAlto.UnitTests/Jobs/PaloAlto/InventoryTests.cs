@@ -51,7 +51,7 @@ public class InventoryTests : BaseUnitTest
         var result = _sut.ProcessJob(job, _submitMock.Object);
 
         AssertFailure(result);
-        Assert.Contains("Path is invalid", result.FailureMessage);
+        Assert.Contains("Path '/invalid/path' is invalid", result.FailureMessage);
         _submitMock.Verify(s => s.Invoke(It.IsAny<IEnumerable<CurrentInventoryItem>>()), Times.Never);
         FakeClient.ClientMock.Verify(c => c.GetCertificateList(It.IsAny<string>()), Times.Never);
     }

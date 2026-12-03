@@ -46,7 +46,7 @@ The store path points at the place in the PAN-OS configuration where the service
 | 4 | Panorama | Template, shared | `/config/devices/entry[@name='localhost.localdomain']/template/entry[@name='MyTemplate']/config/shared` | No |
 | 5 | Panorama | Template, vsys | `/config/devices/entry[@name='localhost.localdomain']/template/entry[@name='MyTemplate']/config/devices/entry[@name='localhost.localdomain']/vsys/entry[@name='vsys1']` | No |
 
-Note that the template vsys format here includes the device name in each `entry` (`entry[@name='localhost.localdomain']`), unlike the PaloAlto store type's Panorama vsys path.
+Every `entry` after `/devices` includes the device name (`entry[@name='localhost.localdomain']`), the same form shown by the Panorama XML API. The PaloAlto store type accepts this form for its Panorama vsys path too.
 
 #### When to use each path
 
