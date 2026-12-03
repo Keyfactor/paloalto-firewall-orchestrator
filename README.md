@@ -578,7 +578,7 @@ The store path points at the place in the PAN-OS configuration where the service
 | 4 | Panorama | Template, shared | `/config/devices/entry[@name='localhost.localdomain']/template/entry[@name='MyTemplate']/config/shared` | No |
 | 5 | Panorama | Template, vsys | `/config/devices/entry[@name='localhost.localdomain']/template/entry[@name='MyTemplate']/config/devices/entry[@name='localhost.localdomain']/vsys/entry[@name='vsys1']` | No |
 
-Note that the template vsys format here includes the device name in each `entry` (`entry[@name='localhost.localdomain']`), unlike the PaloAlto store type's Panorama vsys path.
+Every `entry` after `/devices` includes the device name (`entry[@name='localhost.localdomain']`), the same form shown by the Panorama XML API. The PaloAlto store type accepts this form for its Panorama vsys path too.
 
 #### When to use each path
 
@@ -853,7 +853,7 @@ The store path tells the integration where certificates live in the PAN-OS confi
 | `/config/shared` | `/config/shared` | Firewall | Shared across all vsys on the device | No |
 | Firewall vsys | `/config/devices/entry[@name='localhost.localdomain']/vsys/entry[@name='vsys1']` | Firewall | Single virtual system | No |
 | Panorama template (shared) | `/config/devices/entry[@name='localhost.localdomain']/template/entry[@name='MyTemplate']/config/shared` | Panorama | Template shared scope | Yes — template, and device group / template stack if configured |
-| Panorama template (vsys) | `/config/devices/entry/template/entry[@name='MyTemplate']/config/devices/entry/vsys/entry[@name='vsys1']` | Panorama | Template + specific vsys | Yes — template, and device group / template stack if configured |
+| Panorama template (vsys) | `/config/devices/entry[@name='localhost.localdomain']/template/entry[@name='MyTemplate']/config/devices/entry[@name='localhost.localdomain']/vsys/entry[@name='vsys1']` | Panorama | Template + specific vsys | Yes — template, and device group / template stack if configured |
 | `/config/panorama` | `/config/panorama` | Panorama | Panorama administrative certificates | No |
 
 **Key points:**
@@ -925,7 +925,9 @@ _________________________________
 
 #### PANORAMA VIRTUAL SYSTEM PATH
 __________________________________
-**Path Example**: /config/devices/entry/template/entry[@name='CertificatesTemplate']/config/devices/entry/vsys/entry[@name='vsys2']
+**Path Example**: /config/devices/entry[@name='localhost.localdomain']/template/entry[@name='CertificatesTemplate']/config/devices/entry[@name='localhost.localdomain']/vsys/entry[@name='vsys2']
+
+The `[@name='localhost.localdomain']` on the two `entry` segments after `/devices` is optional: `/config/devices/entry/template/entry[@name='CertificatesTemplate']/config/devices/entry/vsys/entry[@name='vsys2']` is also accepted. Use the named form to match the XML API paths shown in Panorama; existing stores using the short form keep working.
 
 **/config**:
 This indicates that the path is within the configuration section of the Panorama device. It contains all the configuration settings and parameters for the device.
@@ -933,8 +935,8 @@ This indicates that the path is within the configuration section of the Panorama
 **/devices**:
 This part specifies that the configuration relates to devices managed by Panorama. Panorama can manage multiple devices, such as firewalls.
 
-**/entry**:
-This is a generic entry point under devices. However, since it does not have a @name attribute specified at this level, it applies to the broader device category.
+**/entry[@name='localhost.localdomain']**:
+The device entry. `localhost.localdomain` is the constant device name Panorama uses; the `[@name=...]` part may be omitted (a bare `/entry`).
 
 **/template**:
 This section indicates that the path is within the templates section. Templates in Panorama are used to define configuration settings that can be applied to multiple devices.
@@ -945,8 +947,8 @@ The entry tag with the attribute @name='CertificatesTemplate' identifies a speci
 **/config/devices**:
 This part of the path specifies that the configuration settings within this template apply to devices.
 
-**/entry**:
-This again specifies a generic entry point under devices in the context of the template. This would typically be further defined by specific device attributes, but here it leads to the virtual systems (vsys) section.
+**/entry[@name='localhost.localdomain']**:
+The device entry inside the template. As above, the `[@name=...]` part may be omitted. It leads to the virtual systems (vsys) section.
 
 **/vsys**:
 This section specifies that the path is within the virtual systems (vsys) section. Virtual systems allow multiple virtualized instances of firewall configurations within a single physical firewall.
